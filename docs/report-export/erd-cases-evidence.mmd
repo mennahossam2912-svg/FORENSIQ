@@ -1,0 +1,79 @@
+%% ForensIQ ERD 2/4 - Cases and evidence.
+%% Users and Workspaces are cross-group stubs; their full definitions are in erd-identity.mmd.
+erDiagram
+    Users {
+        int Id PK
+        nvarchar Email UK
+    }
+    Workspaces {
+        int Id PK
+        nvarchar Name
+    }
+    Cases {
+        int Id PK
+        int WorkspaceId FK
+        int CreatedByUserId FK
+        nvarchar CaseNumber UK
+        nvarchar Title
+        nvarchar ReferenceNumber
+        nvarchar CaseStatus
+        nvarchar Priority
+        nvarchar Tags
+        bit IsDeleted
+        rowversion RowVersion
+        datetime2 CreatedAtUtc
+    }
+    CaseAssignments {
+        int Id PK
+        int CaseId FK
+        int InvestigatorId FK
+        int AssignedByUserId FK
+        datetime2 AssignedAtUtc
+        datetime2 RevokedAtUtc
+        nvarchar Notes
+    }
+    Evidence {
+        int Id PK
+        int CaseId FK
+        int UploadedByUserId FK
+        nvarchar FileName
+        nvarchar StorageName
+        nvarchar StoragePath
+        nvarchar EvidenceType
+        nvarchar EvidenceStatus
+        bigint SizeBytes
+        nvarchar IntegrityHash
+        nvarchar Description
+        nvarchar RawDumpDeletionOutcome
+        datetime2 UploadedAtUtc
+    }
+    EvidenceCustodyLog {
+        bigint Id PK
+        int EvidenceId FK
+        int PerformedByUserId FK
+        nvarchar CustodyAction
+        nvarchar Details
+        datetime2 CreatedAtUtc
+    }
+    UploadSessions {
+        int Id PK
+        int EvidenceId FK
+        int CreatedByUserId FK
+        nvarchar UploadSessionStatus
+        bigint TotalBytes
+        bigint ReceivedBytes
+        int ChunkSizeBytes
+        datetime2 ExpiresAtUtc
+    }
+
+    Workspaces ||--o{ Cases : contains
+    Users ||--o{ Cases : creates
+    Cases ||--o{ CaseAssignments : assigns
+    Users ||--o{ CaseAssignments : investigator
+    Users ||--o{ CaseAssignments : assigned_by
+    Cases ||--o{ Evidence : has
+    Users ||--o{ Evidence : uploads
+    Evidence ||--o{ EvidenceCustodyLog : custody
+    Users ||--o{ EvidenceCustodyLog : performs
+    Evidence ||--o{ UploadSessions : uploads
+    Users ||--o{ UploadSessions : creates

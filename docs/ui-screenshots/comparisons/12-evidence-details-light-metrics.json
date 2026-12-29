@@ -1,0 +1,20 @@
+{
+  "reference": "design/stitch/Light 12. Investigation Workspace.png",
+  "actual": "docs/ui-screenshots/12-evidence-details-light.png",
+  "pair": "docs/ui-screenshots/comparisons/12-evidence-details-light-compare.png",
+  "referenceSize": [
+    1440,
+    1024
+  ],
+  "actualSize": [
+    1440,
+    1024
+  ],
+  "referenceResized": false,
+  "threshold": 12,
+  "changedPixels": 1006002,
+  "totalPixels": 1474560,
+  "changedRatio": 0.682239,
+  "meanAbsoluteError": 45.8426,
+  "rootMeanSquareError": 84.1962
+}

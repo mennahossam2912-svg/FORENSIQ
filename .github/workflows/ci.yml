@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Build, format, test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore ForensIQ.sln
+
+      - name: Verify formatting
+        run: dotnet format ForensIQ.sln --verify-no-changes --no-restore
+
+      - name: Build (warnings are errors)
+        run: dotnet build ForensIQ.sln -c Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test ForensIQ.sln -c Release --no-build
+          --logger "trx;LogFileName=test-results.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: TestResults
+
+      - name: Check for known vulnerable packages
+        run: dotnet list ForensIQ.sln package --vulnerable --include-transitive
+
+      - name: Basic hardcoded-secret scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -RInE '(Password|Secret|ApiKey|SigningKey)[[:space:]]*[:=][[:space:]]*"[^"]{8,}"' \
+              --include='*.cs' --include='*.json' src; then
+            echo "::error::Potential hardcoded secret found in src/"
+            exit 1
+          fi
+          echo "No hardcoded secrets matched the basic scan."
+
+  # The React frontend build/lint/test job is added in Phase 8 together with web/package.json.

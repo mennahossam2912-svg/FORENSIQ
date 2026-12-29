@@ -1,0 +1,20 @@
+{
+  "reference": "design/stitch/Light 11. Evidence Upload & Registration.png",
+  "actual": "docs/ui-screenshots/11-evidence-upload-light.png",
+  "pair": "docs/ui-screenshots/comparisons/11-evidence-upload-light-compare.png",
+  "referenceSize": [
+    1440,
+    1024
+  ],
+  "actualSize": [
+    1440,
+    1024
+  ],
+  "referenceResized": false,
+  "threshold": 12,
+  "changedPixels": 621158,
+  "totalPixels": 1474560,
+  "changedRatio": 0.42125,
+  "meanAbsoluteError": 16.3107,
+  "rootMeanSquareError": 38.2414
+}

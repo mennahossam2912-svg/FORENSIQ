@@ -1,0 +1,79 @@
+%% ForensIQ ERD 3/4 - Analysis.
+%% Evidence and Users are cross-group stubs; their full definitions are in
+%% erd-cases-evidence.mmd and erd-identity.mmd.
+erDiagram
+    Evidence {
+        int Id PK
+        int CaseId FK
+        nvarchar FileName
+        nvarchar EvidenceStatus
+    }
+    Users {
+        int Id PK
+        nvarchar Email UK
+    }
+    AnalysisRuns {
+        int Id PK
+        int EvidenceId FK
+        int InitiatedByUserId FK
+        nvarchar AnalysisRunStatus
+        int AttemptNumber
+        nvarchar CurrentStage
+        nvarchar VolatilityToolName
+        nvarchar VolatilityToolVersion
+        nvarchar NormalizedSchemaVersion
+        nvarchar RawDumpDeletionOutcome
+        datetime2 StartedAtUtc
+        datetime2 CompletedAtUtc
+    }
+    PluginRuns {
+        int Id PK
+        int AnalysisRunId FK
+        nvarchar PluginName
+        nvarchar PluginVersion
+        nvarchar PluginRunStatus
+        int ExitCode
+        int RowCount
+        bigint DurationMs
+        datetime2 StartedAtUtc
+        datetime2 CompletedAtUtc
+        nvarchar ErrorMessage
+    }
+    AnalysisStageEvents {
+        int Id PK
+        int AnalysisRunId FK
+        nvarchar Stage
+        nvarchar StageStatus
+        datetime2 StartedAtUtc
+        datetime2 CompletedAtUtc
+        nvarchar ErrorMessage
+    }
+    AnalysisOutputs {
+        int Id PK
+        int AnalysisRunId FK
+        nvarchar OutputFormat
+        nvarchar SchemaVersion
+        nvarchar StoragePath
+        nvarchar Sha256
+        bigint SizeBytes
+        bit IsRetained
+        datetime2 GeneratedAtUtc
+    }
+    NormalizedArtifacts {
+        bigint Id PK
+        int AnalysisRunId FK
+        nvarchar StableId
+        nvarchar ArtifactType
+        nvarchar Name
+        datetime2 OccurredAtUtc
+        nvarchar DataJson
+        bit IsSuspicious
+        datetime2 CreatedAtUtc
+    }
+
+    Evidence ||--o{ AnalysisRuns : analysed_by
+    Users ||--o{ AnalysisRuns : initiates
+    AnalysisRuns ||--o{ PluginRuns : runs
+    AnalysisRuns ||--o{ AnalysisStageEvents : stages
+    AnalysisRuns ||--o{ AnalysisOutputs : produces
+    AnalysisRuns ||--o{ NormalizedArtifacts : normalises

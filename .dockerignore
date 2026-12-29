@@ -1,0 +1,29 @@
+# Build output
+**/bin/
+**/obj/
+**/TestResults/
+**/coverage/
+.vs/
+
+# Source control and tooling
+.git
+.github
+.gitignore
+.editorconfig
+*.md
+
+# Local configuration and secrets
+.env
+.env.*
+!src/**/appsettings.json
+!src/**/appsettings.Development.json
+
+# Frontend and tests are not needed to build the API image
+web/
+tests/
+docs/
+
+# Local artifacts
+logs/
+App_Data/
+**/appsettings.Local.json

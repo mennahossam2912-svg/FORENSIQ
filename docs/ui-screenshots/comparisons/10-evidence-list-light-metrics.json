@@ -1,0 +1,20 @@
+{
+  "reference": "design/stitch/Light 10. Case Evidence Library.png",
+  "actual": "docs/ui-screenshots/10-evidence-list-light.png",
+  "pair": "docs/ui-screenshots/comparisons/10-evidence-list-light-compare.png",
+  "referenceSize": [
+    1440,
+    1024
+  ],
+  "actualSize": [
+    1440,
+    1024
+  ],
+  "referenceResized": false,
+  "threshold": 12,
+  "changedPixels": 739293,
+  "totalPixels": 1474560,
+  "changedRatio": 0.501365,
+  "meanAbsoluteError": 18.5656,
+  "rootMeanSquareError": 39.4888
+}

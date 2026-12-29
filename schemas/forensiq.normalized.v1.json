@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forensiq.local/schemas/forensiq.normalized.v1.json",
+  "title": "forensiq.normalized.v1",
+  "description": "One retained normalized output document for one AnalysisRun. Runtime validation is implemented with System.Text.Json against this constrained subset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "analysisRunId",
+    "evidenceId",
+    "correlationId",
+    "generatedAtUtc",
+    "plugins",
+    "artifacts"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "forensiq.normalized.v1"
+    },
+    "analysisRunId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evidenceId": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "generatedAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "plugins": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version", "status", "rowCount"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "version": { "type": "string", "minLength": 1, "maxLength": 50 },
+          "status": { "enum": ["Completed", "Failed", "Skipped", "TimedOut"] },
+          "exitCode": { "type": ["integer", "null"] },
+          "rowCount": { "type": "integer", "minimum": 0 },
+          "error": { "type": ["string", "null"], "maxLength": 4000 }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stableId", "artifactType", "name", "occurredAtUtc", "isSuspicious", "indicators", "data"],
+        "properties": {
+          "stableId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,100}$"
+          },
+          "artifactType": {
+            "enum": [
+              "Process",
+              "NetworkConnection",
+              "Module",
+              "Registry",
+              "Service",
+              "Driver",
+              "Handle",
+              "User",
+              "Other"
+            ]
+          },
+          "name": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "occurredAtUtc": { "type": ["string", "null"], "format": "date-time" },
+          "isSuspicious": { "type": "boolean" },
+          "indicators": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "enum": [
+                "encoded-command",
+                "hidden-process",
+                "unsigned-module",
+                "unusual-listening-port",
+                "registry-autostart",
+                "known-suspicious-service",
+                "unexpected-driver",
+                "other-reviewed"
+              ]
+            }
+          },
+          "data": { "type": "object" }
+        }
+      }
+    }
+  }
+}

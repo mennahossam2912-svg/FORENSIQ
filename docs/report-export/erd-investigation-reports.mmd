@@ -1,0 +1,193 @@
+%% ForensIQ ERD 4/4 - Investigation, reporting and AI.
+%% Cases, Users, Evidence and AnalysisRuns are cross-group stubs.
+erDiagram
+    Cases {
+        int Id PK
+        int WorkspaceId FK
+        nvarchar CaseNumber UK
+        nvarchar Title
+    }
+    Users {
+        int Id PK
+        nvarchar Email UK
+    }
+    Evidence {
+        int Id PK
+        int CaseId FK
+        nvarchar FileName
+    }
+    AnalysisRuns {
+        int Id PK
+        int EvidenceId FK
+        nvarchar AnalysisRunStatus
+        nvarchar CurrentStage
+    }
+    Investigations {
+        int Id PK
+        int CaseId FK
+        int CreatedByUserId FK
+        nvarchar Title
+        nvarchar InvestigationStatus
+        rowversion RowVersion
+        datetime2 CreatedAtUtc
+    }
+    InvestigationNotes {
+        int Id PK
+        int InvestigationId FK
+        int AuthorUserId FK
+        nvarchar Content
+        datetime2 CreatedAtUtc
+        datetime2 UpdatedAtUtc
+    }
+    ForensicFindings {
+        int Id PK
+        int InvestigationId FK
+        int AnalysisRunId FK
+        int CreatedByUserId FK
+        int VerifiedByUserId FK
+        nvarchar Title
+        nvarchar Severity
+        int RiskScore
+        int AiConfidence
+        nvarchar VerificationStatus
+        rowversion RowVersion
+        datetime2 CreatedAtUtc
+    }
+    FindingEvidence {
+        int Id PK
+        int ForensicFindingId FK
+        int EvidenceId FK
+        nvarchar ArtifactReference
+    }
+    ScoreVersions {
+        int Id PK
+        int AnalysisRunId FK
+        int ForensicFindingId FK
+        nvarchar Version
+        int DeterministicScore
+        int AiConfidence
+        int BlendedScore
+        nvarchar BreakdownJson
+        bit IsCurrent
+        datetime2 CreatedAtUtc
+    }
+    IocItems {
+        int Id PK
+        int InvestigationId FK
+        int CreatedByUserId FK
+        nvarchar IocType
+        nvarchar Value
+        nvarchar NormalizedValue
+        bit IsMalicious
+        datetime2 CreatedAtUtc
+    }
+    Timelines {
+        int Id PK
+        int InvestigationId FK
+        int CreatedByUserId FK
+        nvarchar Version
+        datetime2 GeneratedAtUtc
+    }
+    TimelineEvents {
+        bigint Id PK
+        int TimelineId FK
+        int ForensicFindingId FK
+        nvarchar TimelineEventType
+        nvarchar Title
+        nvarchar Description
+        bit IsSuspicious
+        datetime2 OccurredAtUtc
+    }
+    Reports {
+        int Id PK
+        int InvestigationId FK
+        int GeneratedByUserId FK
+        int ReviewedByUserId FK
+        nvarchar ReportType
+        nvarchar ReportStatus
+        int LatestVersionNumber
+        rowversion RowVersion
+        datetime2 GeneratedAtUtc
+    }
+    ReportVersions {
+        int Id PK
+        int ReportId FK
+        int GeneratedByUserId FK
+        int VersionNumber
+        nvarchar ReportStatus
+        nvarchar StoragePath
+        nvarchar Sha256
+        bigint SizeBytes
+        nvarchar SchemaVersion
+        datetime2 GeneratedAtUtc
+    }
+    ReportFindings {
+        int Id PK
+        int ReportVersionId FK
+        int ForensicFindingId FK
+        bit IsIncluded
+        datetime2 CreatedAtUtc
+    }
+    AiConversations {
+        int Id PK
+        int CaseId FK
+        int InvestigationId FK
+        int UserId FK
+        nvarchar Title
+        nvarchar AiConversationStatus
+        nvarchar Provider
+        nvarchar Model
+        datetime2 CreatedAtUtc
+    }
+    AiMessages {
+        int Id PK
+        int AiConversationId FK
+        nvarchar AiMessageRole
+        int SequenceNumber
+        nvarchar Content
+        nvarchar ContentHash
+        nvarchar EvidenceReferencesJson
+        datetime2 CreatedAtUtc
+    }
+    AiOutboxRequests {
+        int Id PK
+        int AnalysisRunId FK
+        nvarchar IdempotencyKey UK
+        nvarchar AiOutboxStatus
+        int AttemptCount
+        nvarchar ContractVersion
+        nvarchar RequestHash
+        nvarchar ResponseHash
+        datetime2 CreatedAtUtc
+    }
+
+    Cases ||--|| Investigations : opens
+    Users ||--o{ Investigations : creates
+    Investigations ||--o{ InvestigationNotes : notes
+    Users ||--o{ InvestigationNotes : authors
+    Investigations ||--o{ ForensicFindings : finds
+    AnalysisRuns ||--o{ ForensicFindings : sources
+    Users ||--o{ ForensicFindings : creates
+    Users ||--o{ ForensicFindings : verifies
+    ForensicFindings ||--o{ FindingEvidence : cites
+    Evidence ||--o{ FindingEvidence : cited_by
+    AnalysisRuns ||--o{ ScoreVersions : scored
+    ForensicFindings ||--o{ ScoreVersions : explains
+    Investigations ||--o{ IocItems : has
+    Users ||--o{ IocItems : creates
+    Investigations ||--|| Timelines : has
+    Users ||--o{ Timelines : creates
+    Timelines ||--o{ TimelineEvents : contains
+    ForensicFindings ||--o{ TimelineEvents : explains
+    Investigations ||--o{ Reports : reports
+    Users ||--o{ Reports : generates
+    Users ||--o{ Reports : reviews
+    Reports ||--o{ ReportVersions : versions
+    Users ||--o{ ReportVersions : generates
+    ReportVersions ||--o{ ReportFindings : lists
+    ForensicFindings ||--o{ ReportFindings : included
+    Cases ||--o{ AiConversations : chats
+    Users ||--o{ AiConversations : participates
+    Investigations ||--o{ AiConversations : context
+    AiConversations ||--o{ AiMessages : contains
+    AnalysisRuns ||--o{ AiOutboxRequests : correlates

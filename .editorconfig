@@ -1,0 +1,38 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.cs]
+indent_size = 4
+csharp_new_line_before_open_brace = all
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_sort_system_directives_first = true
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+
+[*.{csproj,props,targets}]
+indent_size = 2
+
+# EF Core rowversion concurrency tokens are byte[] by design; CA1819 does not apply usefully here.
+# "Case" is the correct forensic-domain name and matches the Cases table, so CA1716 is suppressed
+# for entity declarations only (the type is `case`-sensitive, C# consumers write `Case`).
+[src/ForensIQ.Core/Entities/*.cs]
+dotnet_diagnostic.CA1819.severity = none
+dotnet_diagnostic.CA1716.severity = none
+
+# EF Core generates migration/scaffolding code; it is tool output, not hand-authored source.
+[src/ForensIQ.Infrastructure/Persistence/Migrations/*.cs]
+generated_code = true
+
+# Test method names intentionally use underscores for readability; test-only controllers keep
+# instance actions so the MVC pipeline exercises them like real controllers.
+[tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1822.severity = none

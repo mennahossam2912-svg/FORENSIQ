@@ -1,0 +1,17 @@
+@ForensIQ.Api_HostAddress = http://localhost:5000
+
+### Liveness (anonymous, no database dependency)
+GET {{ForensIQ.Api_HostAddress}}/health/live
+Accept: application/json
+
+### Readiness (anonymous, includes SQL Server check)
+GET {{ForensIQ.Api_HostAddress}}/health/ready
+Accept: application/json
+
+### Protected probe (expects 401 without a bearer token)
+GET {{ForensIQ.Api_HostAddress}}/api/v1/system/info
+Accept: application/json
+
+### Unknown route (expects 404 ProblemDetails)
+GET {{ForensIQ.Api_HostAddress}}/api/v1/does-not-exist
+Accept: application/json

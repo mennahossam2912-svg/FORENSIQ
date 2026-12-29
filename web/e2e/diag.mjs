@@ -1,0 +1,20 @@
+﻿import { chromium } from '@playwright/test';
+(async () => {
+  const browser = await chromium.launch({ executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: true });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1024 } });
+  const page = await context.newPage();
+  page.on('console', msg => console.log('CONSOLE', msg.type(), msg.text()));
+  page.on('pageerror', err => console.log('PAGEERR', err.message));
+  page.on('requestfailed', req => console.log('REQFAIL', req.url(), req.failure()?.errorText));
+  await page.goto('http://127.0.0.1:5173/login');
+  await page.locator('#email').fill('supervisor@forensiq.local');
+  await page.locator('#password').fill('ForensIQ!Demo2026');
+  await page.getByRole('button', { name: /^sign in$/i }).click();
+  await page.waitForURL('**/dashboard', { timeout: 15000 });
+  await page.goto('http://127.0.0.1:5173/cases/new');
+  await page.waitForTimeout(3000);
+  console.log('URL', page.url());
+  console.log('HAS_SELECT', await page.locator('#workspaceId').count());
+  console.log('BODY_TEXT', (await page.locator('main').innerText()).slice(0, 500));
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });

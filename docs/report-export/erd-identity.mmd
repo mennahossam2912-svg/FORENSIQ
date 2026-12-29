@@ -1,0 +1,106 @@
+%% ForensIQ ERD 1/4 - Identity and tenancy.
+%% Group-local tables are fully described. No table in this group has an outbound FK to another group.
+erDiagram
+    Users {
+        int Id PK
+        nvarchar Name
+        nvarchar Email UK
+        nvarchar PasswordHash
+        bit IsEmailVerified
+        bit IsActive
+        int AccessFailedCount
+        datetime2 LockoutEndUtc
+        datetime2 CreatedAtUtc
+    }
+    UserTokens {
+        int Id PK
+        int UserId FK
+        nvarchar Purpose
+        nvarchar TokenHash UK
+        datetime2 ExpiresAtUtc
+        datetime2 ConsumedAtUtc
+    }
+    RefreshTokens {
+        int Id PK
+        int UserId FK
+        uniqueidentifier FamilyId
+        nvarchar TokenHash UK
+        nvarchar ReplacedByTokenHash
+        datetime2 ExpiresAtUtc
+        datetime2 RevokedAtUtc
+        bit IsReuseDetected
+    }
+    Workspaces {
+        int Id PK
+        int OwnerId FK
+        nvarchar Name
+        nvarchar WorkspaceType
+        bit IsDeleted
+        datetime2 CreatedAtUtc
+    }
+    WorkspaceMembers {
+        int Id PK
+        int WorkspaceId FK
+        int UserId FK
+        int InvitedByUserId FK
+        nvarchar Role
+        bit IsActive
+        datetime2 JoinedAtUtc
+    }
+    WorkspaceInvitations {
+        int Id PK
+        int WorkspaceId FK
+        int InvitedByUserId FK
+        int AcceptedByUserId FK
+        nvarchar Email
+        nvarchar Role
+        nvarchar TokenHash UK
+        datetime2 ExpiresAtUtc
+        datetime2 AcceptedAtUtc
+    }
+    Notifications {
+        int Id PK
+        int UserId FK
+        int WorkspaceId FK
+        nvarchar Type
+        nvarchar Title
+        nvarchar Body
+        nvarchar TargetType
+        nvarchar TargetId
+        bit IsRead
+        datetime2 CreatedAtUtc
+    }
+    AuditLogs {
+        bigint Id PK
+        int UserId FK
+        int WorkspaceId FK
+        nvarchar AuditAction
+        nvarchar EntityType
+        nvarchar EntityId
+        nvarchar DetailsJson
+        datetime2 CreatedAtUtc
+    }
+    JobRecords {
+        int Id PK
+        int WorkspaceId FK
+        nvarchar JobType
+        nvarchar JobStatus
+        int AttemptCount
+        datetime2 ScheduledAtUtc
+        datetime2 LeaseExpiresAtUtc
+        datetime2 CreatedAtUtc
+    }
+
+    Users ||--o{ UserTokens : owns
+    Users ||--o{ RefreshTokens : owns
+    Users ||--o{ Workspaces : owns
+    Workspaces ||--o{ WorkspaceMembers : has
+    Users ||--o{ WorkspaceMembers : joins
+    Workspaces ||--o{ WorkspaceInvitations : issues
+    Users ||--o{ WorkspaceInvitations : invited_by
+    Users ||--o{ WorkspaceInvitations : accepted_by
+    Users ||--o{ Notifications : receives
+    Workspaces ||--o{ Notifications : scopes
+    Workspaces ||--o{ AuditLogs : records
+    Users ||--o{ AuditLogs : acts
+    Workspaces ||--o{ JobRecords : schedules
